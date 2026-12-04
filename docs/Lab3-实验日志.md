@@ -30,3 +30,42 @@
   - Navicat 中 5 张表均创建成功，表结构、字段类型与外键与报告一致
   - sqlite_master 中能查到 5 条 CREATE TABLE 语句，导出到 schema.sql
 - 备注：本步只涉及数据库与文档，还没有工程代码。
+
+## 步骤 2 / 7：设计初步 UI
+
+- 目标：把报告里的界面参考图落成七个 .ui 表单，并把主窗口的公共框架（标题栏 + 页面容器）搭起来。
+- 改动文件：
+  - `Lab3/.gitignore`
+  - `Lab3/CMakeLists.txt`
+  - `Lab3/departmentview.cpp`
+  - `Lab3/departmentview.h`
+  - `Lab3/departmentview.ui`
+  - `Lab3/doctorview.cpp`
+  - `Lab3/doctorview.h`
+  - `Lab3/doctorview.ui`
+  - `Lab3/loginview.cpp`
+  - `Lab3/loginview.h`
+  - `Lab3/loginview.ui`
+  - `Lab3/main.cpp`
+  - `Lab3/masterview.cpp`
+  - `Lab3/masterview.h`
+  - `Lab3/masterview.ui`
+  - `Lab3/patienteditview.cpp`
+  - `Lab3/patienteditview.h`
+  - `Lab3/patienteditview.ui`
+  - `Lab3/patientview.cpp`
+  - `Lab3/patientview.h`
+  - `Lab3/patientview.ui`
+  - `Lab3/welcomeview.cpp`
+  - `Lab3/welcomeview.h`
+  - `Lab3/welcomeview.ui`
+- 关键实现：
+  - CMake 工程：Widgets 模块 + AUTOUIC/AUTOMOC，配置 C++17
+  - mainwindow 框架放在 MasterView：btBack / labelTitle / btLogout + stackedWidget
+  - LoginView 用 上/下/左/右 四个 spacer 把登录卡片居中，输入框最小 240×30
+  - PatientView 的 tableView 预留好列，PatientEditView 用 QGridLayout 排表单
+  - DoctorView / DepartmentView 只建空表单，标题分别为“医生管理”“科室管理”
+- 验证：
+  - cmake 配置 + 构建通过
+  - 运行后窗口出现标题栏与空白页面区，七个 .ui 都能在 Designer 里正常打开
+- 备注：此时各 View 只有界面，没有导航和数据库逻辑。
