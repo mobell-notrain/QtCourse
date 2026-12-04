@@ -31,6 +31,7 @@ public slots:
     void goWelcomeView();
     void goDoctorView();
     void goDepartmentView();
+    void goPatientEditView(int rowNo);
     void goPatientView();
     void goPreviousView();
 

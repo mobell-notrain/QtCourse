@@ -1,6 +1,7 @@
 #include "masterview.h"
 #include "./ui_masterview.h"
 #include <QDebug>
+#include "idatabase.h"
 
 MasterView::MasterView(QWidget *parent)
     : QWidget(parent)
@@ -10,6 +11,7 @@ MasterView::MasterView(QWidget *parent)
 
     goLoginView();
 
+    IDatabase::getInstance();
 }
 
 MasterView::~MasterView()
@@ -52,11 +54,25 @@ void MasterView::goDepartmentView()
     pushWidgetToStackView(departmentView);
 }
 
+void MasterView::goPatientEditView(int rowNo)
+{
+    qDebug() << "goPatientEditView";
+    patientEditView = new PatientEditView(this,rowNo);
+    pushWidgetToStackView(patientEditView);
+
+    // 【新增】PatientEditView 里点了“保存”会 emit goPreviousView()，
+    // 原来没有连到这里的槽，所以保存后页面不会退回列表（看起来像没反应）。
+    connect(patientEditView, &PatientEditView::goPreviousView,
+            this, &MasterView::goPreviousView);
+}
+
 void MasterView::goPatientView()
 {
     qDebug() << "goPatientView";
     patientView = new PatientView(this);
     pushWidgetToStackView(patientView);
+
+    connect(patientView, SIGNAL(goPatientEditView(int)),this,SLOT(goPatientEditView(int)));
 }
 
 void MasterView::goPreviousView()
