@@ -1,5 +1,6 @@
 #include "loginview.h"
 #include "ui_loginview.h"
+#include "idatabase.h"
 
 LoginView::LoginView(QWidget *parent)
     : QWidget(parent)
@@ -15,6 +16,14 @@ LoginView::~LoginView()
 
 void LoginView::on_btSignin_clicked()
 {
-    // 还没有接数据库，先直接放行，验证界面切换是否正常
-    emit loginSuccess();
+    const QString status =
+        IDatabase::getInstance().userLogin(ui->inputUserName->text(),ui->inputUserPassword->text());
+
+    // 【新增】把登录结果统一打出来：loginOK / worngPassword / WrongUserName 三种情况都有日志。
+    // 原来这里只处理 loginOK，另外两种既不打印也不发信号，界面上完全静默。
+    qDebug() << "login status:" << status;
+
+    if(status == "loginOK")
+        emit loginSuccess();
 }
+

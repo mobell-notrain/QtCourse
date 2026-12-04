@@ -105,3 +105,21 @@
   - 构建通过
   - 运行后应用程序输出/ app.log 出现“数据库打开成功 … 表: Patient, User, History, Department, Doctor”
 - 备注：数据库文件用绝对路径，换机器需要改；后续可以改成配置项。
+
+## 步骤 5 / 7：实现登录控制
+
+- 目标：把登录按钮接到数据库校验，只有用户名密码都对才允许进入系统。
+- 改动文件：
+  - `Lab3/idatabase.cpp`
+  - `Lab3/idatabase.h`
+  - `Lab3/loginview.cpp`
+- 关键实现：
+  - userLogin()：prepare("select username,password from user where username = :USER")，bindValue 后 exec
+  - 命中行后比较密码；三种情况各打一条 qDebug，便于在 app.log 里追溯
+  - LoginView::on_btSignin_clicked 调用 userLogin，loginOK 才 emit loginSuccess
+  - 测试数据：User 表插入 admin / 123456 用于验证
+- 验证：
+  - 正确账号 admin/123456 → 进入欢迎页
+  - 不存在的用户名 → 停在登录页，日志“no such user”
+  - 密码错误 → 停在登录页，日志“password mismatch”
+- 备注：登录失败目前只有日志，界面还没有弹窗提示，后续可以补。
