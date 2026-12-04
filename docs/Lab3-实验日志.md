@@ -123,3 +123,22 @@
   - 不存在的用户名 → 停在登录页，日志“no such user”
   - 密码错误 → 停在登录页，日志“password mismatch”
 - 备注：登录失败目前只有日志，界面还没有弹窗提示，后续可以补。
+
+## 步骤 6 / 7：实现患者信息列表显示、查询、删除
+
+- 目标：把患者列表接到数据库，完成查询、删除三个动作，并确认删除真的写回数据库。
+- 改动文件：
+  - `Lab3/idatabase.cpp`
+  - `Lab3/idatabase.h`
+  - `Lab3/patientview.cpp`
+  - `Lab3/patientview.h`
+- 关键实现：
+  - initPatientModel() + 共享的 patientTabModel / thePatientSelection
+  - PatientView 构造里设置选择行为并绑定模型
+  - on_btSearch_clicked 拼过滤器；on_btDelete_clicked 走 deleteCurrentPatient()
+  - 实测：删除前 [P002,P003,P999] → 删 P999 后 [P002,P003]，退出程序直接查 sqlite 仍是 [P002,P003]
+- 验证：
+  - 列表显示数据库里的患者，按姓名排序
+  - 搜索“李”命中 1 行，清空搜索框恢复全部
+  - 删除一条后列表少一行，重新查库确认已删除
+- 备注：搜索字符串未转义，输入单引号会导致 SQL 报错；删除也没有确认框。

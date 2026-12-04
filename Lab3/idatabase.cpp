@@ -12,6 +12,33 @@ void IDatabase::ininDatabase()
         qDebug() << "数据库打开成功:" << aFile << "表:" << database.tables();
 }
 
+bool IDatabase::initPatientModel()
+{
+    patientTabModel = new QSqlTableModel(this,database);
+    patientTabModel->setTable("patient");
+    patientTabModel->setEditStrategy(QSqlTableModel::OnManualSubmit);
+    patientTabModel->setSort(patientTabModel->fieldIndex("name"),Qt::AscendingOrder);
+    if(!(patientTabModel->select()))
+        return false;
+
+    thePatientSelection = new QItemSelectionModel(patientTabModel);
+    return true;
+}
+
+bool IDatabase::searchPatient(QString filter)
+{
+    patientTabModel->setFilter(filter);
+    return patientTabModel->select();
+}
+
+void IDatabase::deleteCurrentPatient()
+{
+    QModelIndex curIndex = thePatientSelection->currentIndex();
+    patientTabModel->removeRow(curIndex.row());
+    patientTabModel->submitAll();
+    patientTabModel->select();
+}
+
 QString IDatabase::userLogin(QString userName, QString password)
 {
     QSqlQuery query;

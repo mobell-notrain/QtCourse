@@ -15,6 +15,11 @@ public:
     explicit PatientView(QWidget *parent = nullptr);
     ~PatientView();
 
+private slots:
+    void on_btDelete_clicked();
+
+    void on_btSearch_clicked();
+
 private:
     Ui::PatientView *ui;
 };

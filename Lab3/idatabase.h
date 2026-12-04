@@ -27,6 +27,14 @@ private:
 
     void ininDatabase();
 
+public:
+    bool initPatientModel();
+    bool searchPatient(QString filter);
+    void deleteCurrentPatient();
+
+    QSqlTableModel *patientTabModel;
+    QItemSelectionModel *thePatientSelection;
+
 signals:
 };
 
