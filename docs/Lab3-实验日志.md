@@ -87,3 +87,21 @@
   - 登录 → 欢迎 → 医生/科室/患者 页面可进可退；连续点返回能回到登录页
   - 登录页两个按钮禁用；欢迎页只有注销可用；管理页只有返回可用
 - 备注：此步登录按钮先直接发 loginSuccess，还没有校验。
+
+## 步骤 4 / 7：添加数据库支持
+
+- 目标：把 Qt SQL 模块接进工程，能稳定打开 Navicat 建的 test.sqlite，并让日志可见。
+- 改动文件：
+  - `Lab3/CMakeLists.txt`
+  - `Lab3/idatabase.cpp`
+  - `Lab3/idatabase.h`
+  - `Lab3/main.cpp`
+- 关键实现：
+  - IDatabase 单例：delete 拷贝构造与赋值，避免多连接
+  - ininDatabase()：setDatabaseName(正斜杠路径) + open()，失败打印错误
+  - main() 中 qputenv(QT_FORCE_STDERR_LOGGING) + qInstallMessageHandler，把日志同时写 stderr 和 app.log
+  - CMake 里 find_package 与 target_link_libraries 增加 Sql，并给 MSVC 加 /utf-8
+- 验证：
+  - 构建通过
+  - 运行后应用程序输出/ app.log 出现“数据库打开成功 … 表: Patient, User, History, Department, Doctor”
+- 备注：数据库文件用绝对路径，换机器需要改；后续可以改成配置项。
