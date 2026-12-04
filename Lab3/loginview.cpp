@@ -15,5 +15,6 @@ LoginView::~LoginView()
 
 void LoginView::on_btSignin_clicked()
 {
-    // 第 3 步先只做界面跳转，还没有接数据库
+    // 还没有接数据库，先直接放行，验证界面切换是否正常
+    emit loginSuccess();
 }

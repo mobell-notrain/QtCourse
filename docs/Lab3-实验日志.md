@@ -69,3 +69,21 @@
   - cmake 配置 + 构建通过
   - 运行后窗口出现标题栏与空白页面区，七个 .ui 都能在 Designer 里正常打开
 - 备注：此时各 View 只有界面，没有导航和数据库逻辑。
+
+## 步骤 3 / 7：实现界面切换
+
+- 目标：让程序能在登录页、欢迎页、三个管理页之间来回切换，并且顶部两个按钮的状态始终正确。
+- 改动文件：
+  - `Lab3/loginview.cpp`
+  - `Lab3/masterview.cpp`
+  - `Lab3/masterview.h`
+- 关键实现：
+  - MasterView 增加 goXxxView 槽与 pushWidgetToStackView / goPreviousView 两个辅助函数
+  - WelcomeView 按钮 emit 对应信号，MasterView 里 connect 到各自的切换槽
+  - on_stackedWidget_currentChanged 按 qobject_cast 判断当前页：登录页两个键都禁用、欢迎页只开注销、管理页只开返回
+  - 排错记录：原来先按 count>1 点亮返回键，导致注销回到登录页后返回键又变可点；改成按页面类型判断后解决
+- 验证：
+  - 构建通过
+  - 登录 → 欢迎 → 医生/科室/患者 页面可进可退；连续点返回能回到登录页
+  - 登录页两个按钮禁用；欢迎页只有注销可用；管理页只有返回可用
+- 备注：此步登录按钮先直接发 loginSuccess，还没有校验。
