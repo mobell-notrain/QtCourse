@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "chatserver.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -21,9 +22,10 @@ private slots:
     void on_startStopButton_clicked();
 
 public:
-    void loginMessage(const QString &msg);
+    void loginMessage(const QString  &msg);
 
 private:
     Ui::MainWindow *ui;
+    ChatServer *m_chatServer;
 };
 #endif // MAINWINDOW_H

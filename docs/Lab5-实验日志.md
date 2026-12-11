@@ -58,3 +58,25 @@
   - 服务器点按钮能看到「启动/停止」文字变化和日志
   - 客户端点登录进入聊天页、点注销回登录页，发送按钮能把文字显示在聊天区
 - 备注：这一阶段还没有 socket，发送的消息只在本地显示。
+
+## 步骤 3 / 7：服务器端基本通讯实现
+
+- 目标：让服务器真正监听 1967 端口、能接受客户端连接，并把收到的事件写进日志。
+- 改动文件：
+  - `Lab5/ChatServer/ChatServer.pro`
+  - `Lab5/ChatServer/chatserver.cpp`
+  - `Lab5/ChatServer/chatserver.h`
+  - `Lab5/ChatServer/mainwindow.cpp`
+  - `Lab5/ChatServer/mainwindow.h`
+  - `Lab5/ChatServer/serverworker.cpp`
+  - `Lab5/ChatServer/serverworker.h`
+- 关键实现：
+  - ChatServer：incomingConnection → new ServerWorker → connect(logMessage) → m_clients.append
+  - ServerWorker：创建 QTcpSocket、setSocketDescriptor、readyRead 读原始数据并 emit logMessage
+  - MainWindow 持有 ChatServer，启动/停止按钮调用 listen/stopServer
+  - ChatServer.pro 增加 QT += network 与 chatserver/serverworker 文件
+- 验证：
+  - 构建通过
+  - 点「启动服务器」后 netstat 能看到 0.0.0.0:1967 LISTENING
+  - 用 telnet 或测试客户端连上后，日志出现「新的用户连接上了」，停止后端口释放
+- 备注：这一阶段服务器只收原始字节，还不解析 JSON。
