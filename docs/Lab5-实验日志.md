@@ -100,3 +100,22 @@
   - 客户端填 127.0.0.1 登录后，服务器日志出现「新的用户连接上了」
   - 客户端发消息后，服务器日志能看到收到的原始 JSON
 - 备注：此时客户端把收到的内容原样显示，服务器也还没解析 JSON。
+
+## 步骤 5 / 7：服务器端解析 Json 数据
+
+- 目标：服务器不再只转发字节，而是把消息解析成 JSON，按类型处理并转发给所有客户端。
+- 改动文件：
+  - `Lab5/ChatServer/chatserver.cpp`
+  - `Lab5/ChatServer/chatserver.h`
+  - `Lab5/ChatServer/serverworker.cpp`
+  - `Lab5/ChatServer/serverworker.h`
+- 关键实现：
+  - ServerWorker：解析 JSON、emit jsonReceived、新增 sendJson/sendMessage 与 userName/setUserName
+  - ChatServer：连接 jsonReceived 信号；实现 broadcast 与按 type 分发的 jsonReceived
+  - message 消息补上 sender 字段，广播给所有人；login 消息记录用户名并通知其他人
+  - JSON 解析失败或不是对象时直接跳过
+- 验证：
+  - 构建通过
+  - 客户端发 Hello，服务器日志出现收到的 JSON 以及 Sending to ... 的转发记录
+  - 发送非法数据（如普通文本）服务器不崩溃、不转发
+- 备注：客户端这一阶段仍把收到的 JSON 原样显示。
