@@ -80,3 +80,23 @@
   - 点「启动服务器」后 netstat 能看到 0.0.0.0:1967 LISTENING
   - 用 telnet 或测试客户端连上后，日志出现「新的用户连接上了」，停止后端口释放
 - 备注：这一阶段服务器只收原始字节，还不解析 JSON。
+
+## 步骤 4 / 7：客户端基本通讯实现
+
+- 目标：让客户端能连上服务器、发出登录消息和聊天消息，并接收服务器发回的数据。
+- 改动文件：
+  - `Lab5/ChatClent/ChatClent.pro`
+  - `Lab5/ChatClent/chatclient.cpp`
+  - `Lab5/ChatClent/chatclient.h`
+  - `Lab5/ChatClent/mainwindow.cpp`
+  - `Lab5/ChatClent/mainwindow.h`
+- 关键实现：
+  - ChatClient：构造函数建 socket 并连 connected/readyRead
+  - sendMessage：组装 {type,text} 的 JSON，用 QDataStream 写出
+  - onReadyRead：事务方式读包，emit messageReceived(原始字符串)
+  - MainWindow：登录按钮 → connectToServer；connected → 切页并发 login；发送按钮 → sendMessage
+- 验证：
+  - 构建通过
+  - 客户端填 127.0.0.1 登录后，服务器日志出现「新的用户连接上了」
+  - 客户端发消息后，服务器日志能看到收到的原始 JSON
+- 备注：此时客户端把收到的内容原样显示，服务器也还没解析 JSON。
