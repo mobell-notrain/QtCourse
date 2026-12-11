@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QTcpSocket>
-#include <QJsonObject>
 
 class ChatClient : public QObject
 {
@@ -13,6 +12,7 @@ public:
 
 signals:
     void connected();
+    void messageReceived(const QString &text);
     void jsonReceived(const QJsonObject &docObj);
 
 private:
@@ -20,7 +20,10 @@ private:
 
 public slots:
     void onReadyRead();
-    void sendMessage(const QString &text, const QString &type = "message");
-    void connectToServer(const QHostAddress &address, quint16 port);
+    void sendMessage(const QString &text,const QString &type = "message");
+    void connectToServer(const QHostAddress &address,quint16 port);
+    void disconnectFromServer();
+
 };
+
 #endif // CHATCLIENT_H

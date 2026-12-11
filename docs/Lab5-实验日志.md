@@ -140,3 +140,27 @@
   - A 登录后用户栏显示 A；B 登录后 A、B 两端都显示 A 和 B
   - A 发消息，A、B 的聊天区都显示 alice : Hello
 - 备注：此时用户退出后名单还不会消失，下一步处理。
+
+## 步骤 7 / 7：处理客户退出及多客户端用户列表问题
+
+- 目标：客户端退出后其他人的名单要同步消失，重新登录也不能出现重复名字。
+- 改动文件：
+  - `Lab5/ChatClent/chatclient.cpp`
+  - `Lab5/ChatClent/chatclient.h`
+  - `Lab5/ChatClent/mainwindow.cpp`
+  - `Lab5/ChatClent/mainwindow.h`
+  - `Lab5/ChatServer/chatserver.cpp`
+  - `Lab5/ChatServer/chatserver.h`
+  - `Lab5/ChatServer/serverworker.cpp`
+  - `Lab5/ChatServer/serverworker.h`
+- 关键实现：
+  - ServerWorker：connect(socket::disconnected) → onDisconnected → emit disconnectedFromClient
+  - ChatServer：连接该信号；userDisconnected 移除后广播新 userlist；stopServer 清理所有 worker
+  - ChatClient：新增 disconnectFromServer；注销按钮调用它并清空 userListWidget
+  - 客户端处理 userdisconnected，在聊天区提示「某某离开了聊天室」
+- 验证：
+  - 构建通过
+  - A、B 登录 → B 名单 [alice,bob]；A 注销 → B 名单 [bob]
+  - A 重新登录 → [bob,alice]；反复注销/登录不再出现重复名字
+  - A 关闭客户端进程 → B 的名单同步去掉 A
+- 备注：用户列表由服务器全量广播，客户端只负责重建，避免增量更新带来的不一致。
