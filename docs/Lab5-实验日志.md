@@ -119,3 +119,24 @@
   - 客户端发 Hello，服务器日志出现收到的 JSON 以及 Sending to ... 的转发记录
   - 发送非法数据（如普通文本）服务器不崩溃、不转发
 - 备注：客户端这一阶段仍把收到的 JSON 原样显示。
+
+## 步骤 6 / 7：客户端 Json 数据解析及用户列表处理
+
+- 目标：客户端按消息类型分别处理，聊天区显示可读内容，右侧用户栏由服务器下发的完整名单驱动。
+- 改动文件：
+  - `Lab5/ChatClent/chatclient.cpp`
+  - `Lab5/ChatClent/chatclient.h`
+  - `Lab5/ChatClent/mainwindow.cpp`
+  - `Lab5/ChatClent/mainwindow.h`
+  - `Lab5/ChatServer/chatserver.cpp`
+  - `Lab5/ChatServer/chatserver.h`
+- 关键实现：
+  - ChatClient：emit jsonReceived(jsonDoc.object())
+  - MainWindow：新增 jsonReceived、updateUserList；message 走 messageReceived 显示 sender : text
+  - 服务器：新增 broadcastUserList，登录时调用，用户名去重后广播
+  - newuser 只在聊天区提示，不再直接往用户列表追加
+- 验证：
+  - 构建通过
+  - A 登录后用户栏显示 A；B 登录后 A、B 两端都显示 A 和 B
+  - A 发消息，A、B 的聊天区都显示 alice : Hello
+- 备注：此时用户退出后名单还不会消失，下一步处理。

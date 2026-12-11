@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QJsonArray>
 #include "chatclient.h"
 
 QT_BEGIN_NAMESPACE
@@ -23,7 +24,9 @@ private slots:
     void on_sayButton_clicked();
     void on_loginoutButton_clicked();
     void connectToServer();
-    void messageReceived(const QString &raw);
+    void messageReceived(const QString &sender, const QString &text);
+    void jsonReceived(const QJsonObject &docObj);
+    void updateUserList(const QJsonArray &users);
 
 private:
     Ui::MainWindow *ui;

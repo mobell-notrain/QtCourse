@@ -23,6 +23,7 @@ public slots:
 protected:
     void incomingConnection(qintptr socketDescriptor) override;
     void broadcast(const QJsonObject &message, ServerWorker *exclude);
+    void broadcastUserList();
 
 private:
     QVector<ServerWorker *> m_clients;

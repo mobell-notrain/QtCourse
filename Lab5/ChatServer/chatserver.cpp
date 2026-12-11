@@ -2,6 +2,7 @@
 #include "serverworker.h"
 #include <QJsonValue>
 #include <QJsonObject>
+#include <QJsonArray>
 
 ChatServer::ChatServer(QObject *parent)
     : QTcpServer(parent)
@@ -36,6 +37,24 @@ void ChatServer::stopServer()
     close();
 }
 
+void ChatServer::broadcastUserList()
+{
+    QJsonArray users;
+    QStringList seen;
+    for (ServerWorker *worker : m_clients) {
+        const QString name = worker->userName();
+        if (!name.isEmpty() && !seen.contains(name)) {
+            seen.append(name);
+            users.append(name);
+        }
+    }
+
+    QJsonObject userListMessage;
+    userListMessage["type"] = "userlist";
+    userListMessage["users"] = users;
+    broadcast(userListMessage, nullptr);
+}
+
 void ChatServer::jsonReceived(ServerWorker *sender, const QJsonObject &docObj)
 {
     const QJsonValue typeVal = docObj.value("type");
@@ -61,6 +80,9 @@ void ChatServer::jsonReceived(ServerWorker *sender, const QJsonObject &docObj)
             return;
 
         sender->setUserName(usernameVal.toString());
+
+        // 【新增】广播完整用户列表：新登录的人能一次看到自己和之前在线的人
+        broadcastUserList();
 
         QJsonObject connectedMessage;
         connectedMessage["type"] = "newuser";

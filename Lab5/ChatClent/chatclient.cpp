@@ -19,12 +19,15 @@ void ChatClient::onReadyRead()
     for (;;) {
         socketStream.startTransaction();
         socketStream >> jsonData;
-        if (socketStream.commitTransaction()) {
-            // 第 4 步先把收到的内容原样显示
-            emit messageReceived(QString::fromUtf8(jsonData));
-        } else {
+        if (!socketStream.commitTransaction())
             break;
-        }
+
+        QJsonParseError parseError;
+        const QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData, &parseError);
+        if (parseError.error != QJsonParseError::NoError || !jsonDoc.isObject())
+            continue;
+
+        emit jsonReceived(jsonDoc.object());
     }
 }
 
@@ -32,16 +35,16 @@ void ChatClient::sendMessage(const QString &text, const QString &type)
 {
     if (m_clientSocket->state() != QAbstractSocket::ConnectedState)
         return;
+    if (text.isEmpty())
+        return;
 
-    if (!text.isEmpty()) {
-        QDataStream serverStream(m_clientSocket);
-        serverStream.setVersion(QDataStream::Qt_6_0);
+    QJsonObject message;
+    message["type"] = type;
+    message["text"] = text;
 
-        QJsonObject message;
-        message["type"] = type;
-        message["text"] = text;
-        serverStream << QJsonDocument(message).toJson();
-    }
+    QDataStream serverStream(m_clientSocket);
+    serverStream.setVersion(QDataStream::Qt_6_0);
+    serverStream << QJsonDocument(message).toJson();
 }
 
 void ChatClient::connectToServer(const QHostAddress &address, quint16 port)

@@ -1,6 +1,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QHostAddress>
+#include <QJsonValue>
+#include <QJsonObject>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -11,7 +13,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_chatClient = new ChatClient(this);
 
     connect(m_chatClient, &ChatClient::connected, this, &MainWindow::connectToServer);
-    connect(m_chatClient, &ChatClient::messageReceived, this, &MainWindow::messageReceived);
+    connect(m_chatClient, &ChatClient::jsonReceived, this, &MainWindow::jsonReceived);
 }
 
 MainWindow::~MainWindow()
@@ -36,6 +38,7 @@ void MainWindow::on_sayButton_clicked()
 
 void MainWindow::on_loginoutButton_clicked()
 {
+    ui->userListWidget->clear();
     ui->stackedWidget->setCurrentWidget(ui->LoginPage);
 }
 
@@ -45,7 +48,42 @@ void MainWindow::connectToServer()
     m_chatClient->sendMessage(ui->usernameEdit->text(), "login");
 }
 
-void MainWindow::messageReceived(const QString &raw)
+void MainWindow::messageReceived(const QString &sender, const QString &text)
 {
-    ui->roomTextEdit->append(raw);
+    ui->roomTextEdit->append(QString("%1  : %2").arg(sender).arg(text));
+}
+
+void MainWindow::jsonReceived(const QJsonObject &docObj)
+{
+    const QJsonValue typeVal = docObj.value("type");
+    if (typeVal.isNull() || !typeVal.isString())
+        return;
+
+    if (typeVal.toString().compare("message", Qt::CaseInsensitive) == 0) {
+        const QJsonValue textVal = docObj.value("text");
+        const QJsonValue senderVal = docObj.value("sender");
+        if (textVal.isNull() || !textVal.isString())
+            return;
+        if (senderVal.isNull() || !senderVal.isString())
+            return;
+        messageReceived(senderVal.toString(), textVal.toString());
+
+    } else if (typeVal.toString().compare("userlist", Qt::CaseInsensitive) == 0) {
+        updateUserList(docObj.value("users").toArray());
+
+    } else if (typeVal.toString().compare("newuser", Qt::CaseInsensitive) == 0) {
+        const QJsonValue usernameVal = docObj.value("username");
+        if (usernameVal.isNull() || !usernameVal.isString())
+            return;
+        ui->roomTextEdit->append(QString("%1 加入了聊天室").arg(usernameVal.toString()));
+    }
+}
+
+void MainWindow::updateUserList(const QJsonArray &users)
+{
+    ui->userListWidget->clear();
+    for (const QJsonValue &value : users) {
+        if (value.isString())
+            ui->userListWidget->addItem(value.toString());
+    }
 }
