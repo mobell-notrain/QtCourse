@@ -17,6 +17,12 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+private slots:
+    void on_startStopButton_clicked();
+
+public:
+    void loginMessage(const QString &msg);
+
 private:
     Ui::MainWindow *ui;
 };

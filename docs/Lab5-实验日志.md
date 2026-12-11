@@ -39,3 +39,22 @@
   - qmake + make 两个子工程分别构建通过
   - 运行后服务器窗口有按钮和日志框，客户端窗口显示登录页
 - 备注：此时还没有网络代码。
+
+## 步骤 2 / 7：实现基本的槽函数原型及辅助调试功能
+
+- 目标：把界面上的按钮都接上槽函数，先不联网，确认交互和日志输出正常。
+- 改动文件：
+  - `Lab5/ChatClent/mainwindow.cpp`
+  - `Lab5/ChatClent/mainwindow.h`
+  - `Lab5/ChatServer/mainwindow.cpp`
+  - `Lab5/ChatServer/mainwindow.h`
+- 关键实现：
+  - MainWindow 增加 private slots 并在 .cpp 里实现对应函数
+  - 服务器按钮切换文字 + loginMessage 追加日志
+  - 客户端登录/注销按钮切换 stackedWidget 页面；发送按钮本地回显
+  - 发送后清空输入框并重新聚焦
+- 验证：
+  - 构建通过
+  - 服务器点按钮能看到「启动/停止」文字变化和日志
+  - 客户端点登录进入聊天页、点注销回登录页，发送按钮能把文字显示在聊天区
+- 备注：这一阶段还没有 socket，发送的消息只在本地显示。

@@ -17,6 +17,11 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+private slots:
+    void on_loginButton_clicked();
+    void on_sayButton_clicked();
+    void on_loginoutButton_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
