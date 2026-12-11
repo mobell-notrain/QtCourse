@@ -1,0 +1,23 @@
+# 构建输出
+build/
+/build-*/
+*.o
+*.obj
+*.a
+*.exe
+*.dll
+*.debug
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+Makefile*
+.qmake.stash
+.qmake.cache
+*.user
+*.user.*
+/.qtcreator/
+Lab5/.qtcreator/
+
+# 系统文件
+Thumbs.db
+.DS_Store

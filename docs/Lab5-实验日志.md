@@ -1,0 +1,41 @@
+# Lab5 实验日志：多线程程序设计（多用户聊天室）
+
+- 课程：Qt 应用程序开发（2026 年秋季）
+- 实验：实验四 多线程程序设计（Lab5）
+- 分支：`Lab5`
+- 工程位置：`Lab5/`（ChatServer + ChatClent 两个子工程）
+
+按实验报告“实验步骤及结果”列出的 7 个要点拆分：完成一个要点提交一次、记录一条日志，
+提交顺序与要点顺序一致，每条日志对应本分支上的一次提交。
+
+> 补录说明：实验过程中没有及时提交 Git 日志，本日志于 2026-12-11 依据最终工程与实验报告
+> 按步骤拆分补录。每个提交只包含该步骤所需的代码，最后一步的代码与本地工程完全一致。
+
+---
+
+## 步骤 1 / 7：创建 subdirs 项目，完成界面设计
+
+- 目标：把工程骨架和两边界面先搭好：一个 subdirs 工程、两个独立可运行的窗口。
+- 改动文件：
+  - `README.md`
+  - `.gitignore`
+  - `Lab5/ChatClent/ChatClent.pro`
+  - `Lab5/ChatClent/main.cpp`
+  - `Lab5/ChatClent/mainwindow.cpp`
+  - `Lab5/ChatClent/mainwindow.h`
+  - `Lab5/ChatClent/mainwindow.ui`
+  - `Lab5/ChatServer/ChatServer.pro`
+  - `Lab5/ChatServer/main.cpp`
+  - `Lab5/ChatServer/mainwindow.cpp`
+  - `Lab5/ChatServer/mainwindow.h`
+  - `Lab5/ChatServer/mainwindow.ui`
+  - `Lab5/Lab5.pro`
+- 关键实现：
+  - Lab5.pro：TEMPLATE = subdirs，SUBDIRS 为 ChatClent、ChatServer
+  - ChatServer/mainwindow.ui：startStopButton + logEditor（QPlainTextEdit）
+  - ChatClent/mainwindow.ui：stackedWidget（LoginPage/chatPage）、serverEdit、usernameEdit、roomTextEdit、sayLineEdit、userListWidget
+  - 两个 mainwindow.cpp 只做 setupUi，客户端默认停在登录页
+- 验证：
+  - qmake + make 两个子工程分别构建通过
+  - 运行后服务器窗口有按钮和日志框，客户端窗口显示登录页
+- 备注：此时还没有网络代码。
